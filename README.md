@@ -1,77 +1,121 @@
-<<<<<<< HEAD
-# DOMORA
+# DOMORA Marketplace 🇰🇪
 
-DOMORA is a Kenyan hybrid marketplace foundation: buyers can shop products with cart checkout or contact sellers directly about classifieds, property, vehicles, agriculture, and services.
+DOMORA is a Kenyan hybrid online marketplace where buyers can shop for products, contact sellers, discover property, vehicles, agricultural products and services.
 
-## Technology
+## Technology Stack
 
-- `frontend/` — React, Vite and Tailwind CSS
-- `backend/` — Laravel 11 REST API, Sanctum bearer tokens and MySQL migrations
-- `docker-compose.yml` — local MySQL, PHP/Apache API and Vite development server
+- **Frontend:** React, Vite and Tailwind CSS.
+- **Backend:** Laravel 11 REST API.
+- **Authentication:** Laravel Sanctum.
+- **Database:** MySQL.
+- **Deployment:** Railway.
+- **Development:** Docker Compose.
 
-## Run with Docker Desktop
+## Project Structure
 
-Docker Desktop must be installed and running with its Linux containers engine enabled.
+```text
+domora-marketplace/
+├── backend/
+├── frontend/
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── requirements.md
+└── README.md
+```
 
-1. Copy `.env.example` to `.env` in the project root.
-2. Copy `backend/.env.example` to `backend/.env`.
-3. Use a new, private password for `DB_PASSWORD` and `DB_ROOT_PASSWORD` in the root `.env` and set the matching `DB_PASSWORD` in `backend/.env`. The example values are for local setup only.
-4. Generate an application key. From the project root, run:
+## Run Locally Using Docker
 
-   ```powershell
-   docker compose build backend
-   docker compose run --rm backend php artisan key:generate --show
-   ```
+1. Install Docker Desktop.
+2. Copy `.env.example` to `.env`.
+3. Copy `backend/.env.example` to `backend/.env`.
+4. Configure your database credentials.
+5. Generate a Laravel application key:
 
-   Copy the generated `base64:...` key into `APP_KEY` in `backend/.env`.
-5. To enable the administrator review dashboard, register a trusted account first, then promote that account directly in your private database:
+```powershell
+docker compose build backend
+docker compose run --rm backend php artisan key:generate --show
+```
 
-   ```sql
-   UPDATE users SET role = 'admin' WHERE email = 'your-admin@example.com';
-   ```
+6. Add the generated key to `backend/.env`.
+7. Start the application:
 
-   Never promote accounts using public endpoints or commit administrator credentials.
-6. Start the services:
+```powershell
+docker compose up --build
+```
 
-   ```powershell
-   docker compose up --build
-   ```
+Open the frontend:
 
-Open [http://localhost:5173](http://localhost:5173). The API health check is at [http://localhost:8000/up](http://localhost:8000/up). The backend migrates and seeds its category table at startup.
+http://localhost:5173
+
+Backend health check:
+
+http://localhost:8000/up
 
 ## Deploy to Railway
 
-The Railway configs are in `backend/railway.json` and `frontend/railway.json`. Connect the repository to Railway, then create three services:
+Create three Railway services:
 
-1. Add a MySQL service and name it `mysql`.
-2. Add a service named `backend` with root directory `/backend` and deploy its Dockerfile. Set:
-   - `APP_ENV=production`
-   - `APP_DEBUG=false`
-   - `APP_KEY` to a fresh Laravel key (generate locally with `node -e "console.log('base64:' + require('node:crypto').randomBytes(32).toString('base64'))"`).
-   - `DB_CONNECTION=mysql`
-   - `DB_HOST=${{mysql.MYSQLHOST}}`
-   - `DB_PORT=${{mysql.MYSQLPORT}}`
-   - `DB_DATABASE=${{mysql.MYSQLDATABASE}}`
-   - `DB_USERNAME=${{mysql.MYSQLUSER}}`
-   - `DB_PASSWORD=${{mysql.MYSQLPASSWORD}}`
-   - `CACHE_STORE=file`, `SESSION_DRIVER=file`, `QUEUE_CONNECTION=sync`, and `LOG_CHANNEL=stderr`.
-3. Add the React service with root directory `/frontend` and deploy its Dockerfile. Set `API_UPSTREAM` to `http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:80`, referencing the backend service name.
-4. Generate a public domain for the frontend service and open it. API calls are proxied privately through that service; the API does not need a public domain.
+### 1. MySQL Database
 
-Do not commit Railway variables, database credentials, or the generated `APP_KEY`. No deployment has been completed yet.
+Create a MySQL service named `mysql`.
 
-## Run the frontend without the backend
+### 2. Laravel Backend
+
+- Root directory: `/backend`
+- Deploy using the backend Dockerfile.
+
+Configure:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=your_generated_laravel_key
+DB_CONNECTION=mysql
+DB_HOST=${{mysql.MYSQLHOST}}
+DB_PORT=${{mysql.MYSQLPORT}}
+DB_DATABASE=${{mysql.MYSQLDATABASE}}
+DB_USERNAME=${{mysql.MYSQLUSER}}
+DB_PASSWORD=${{mysql.MYSQLPASSWORD}}
+CACHE_STORE=file
+SESSION_DRIVER=file
+QUEUE_CONNECTION=sync
+LOG_CHANNEL=stderr
+```
+
+### 3. React Frontend
+
+- Root directory: `/frontend`
+- Deploy using the frontend Dockerfile.
+
+Configure:
+
+```env
+API_UPSTREAM=http://${{backend.RAILWAY_PRIVATE_DOMAIN}}:80
+```
+
+Generate a public domain for the frontend service.
+
+Never commit private credentials, database passwords or application keys.
+
+## Run Frontend Without Backend
 
 ```powershell
 npm.cmd install --prefix frontend
 npm.cmd run dev --prefix frontend
 ```
 
-The storefront clearly labels its sample listings when the Laravel API is unavailable. Account, seller, message, and order APIs require the backend and MySQL.
+The storefront supports sample listings when the API is unavailable.
 
-## Backend without Docker
+## Run Backend Without Docker
 
-Install PHP 8.2+, Composer and MySQL 8, create a database and configure `backend/.env`, then run:
+Requirements:
+
+- PHP 8.2+
+- Composer
+- MySQL 8
+
+Commands:
 
 ```powershell
 composer install --working-dir=backend
@@ -80,16 +124,23 @@ php backend/artisan migrate --seed
 php backend/artisan serve --host=0.0.0.0 --port=8000
 ```
 
-For development, enable the seeded marketplace categories and create an administrator only through a private, trusted setup. Do not commit credentials or deploy with the example passwords.
-
-## Checks
+## Build and Lint Checks
 
 ```powershell
 npm.cmd run build --prefix frontend
 npm.cmd run lint --prefix frontend
 ```
 
-PHP/Composer and the Docker engine are needed to run Laravel migrations and API integration checks. Payment collection, Cloudinary media uploads, live delivery quotes/tracking, seller ratings/reviews, and AI recommendations still require production provider credentials and integrations.
-=======
-# domora-marketplace
->>>>>>> 1eb55ef338abfd0e12ad0d59cc28991b37e3df31
+## Future Integrations
+
+The following features require additional production integrations:
+
+- Online payment collection.
+- Cloudinary media uploads.
+- Live delivery quotes and tracking.
+- Seller ratings and reviews.
+- AI-powered recommendations.
+
+## Project Status
+
+DOMORA is under development. Production deployment and third-party integrations remain to be completed.
