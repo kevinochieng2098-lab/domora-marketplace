@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DOMORA
 
 DOMORA is a Kenyan hybrid marketplace foundation: buyers can shop products with cart checkout or contact sellers directly about classifieds, property, vehicles, agriculture, and services.
@@ -89,3 +90,6 @@ npm.cmd run lint --prefix frontend
 ```
 
 PHP/Composer and the Docker engine are needed to run Laravel migrations and API integration checks. Payment collection, Cloudinary media uploads, live delivery quotes/tracking, seller ratings/reviews, and AI recommendations still require production provider credentials and integrations.
+=======
+# domora-marketplace
+>>>>>>> 1eb55ef338abfd0e12ad0d59cc28991b37e3df31
